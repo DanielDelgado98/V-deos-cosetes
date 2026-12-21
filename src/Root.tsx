@@ -1,9 +1,17 @@
-import { MyComposition } from "./Composition";
+import { Composition } from "remotion";
+import { VideoPrueba } from "./VideoPrueba";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      <MyComposition />
+      <Composition
+        id="VideoPrueba"
+        component={VideoPrueba}
+        durationInFrames={180}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
     </>
   );
 };
