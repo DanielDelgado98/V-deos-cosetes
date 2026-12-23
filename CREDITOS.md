@@ -2,14 +2,8 @@
 
 ## Voz del quiz
 
-Locución generada con [Piper](https://github.com/OHF-Voice/piper1-gpl) usando la voz
-`es_ES-sharvard-medium` (locutora femenina), entrenada con el corpus SHARVARD de la
-University of Edinburgh, publicado con licencia
-[CC BY 3.0](http://creativecommons.org/licenses/by/3.0/).
-
-Texto de atribución para la descripción del vídeo:
-
-> Voz: Piper TTS (es_ES sharvard), corpus SHARVARD, University of Edinburgh, CC BY 3.0.
+Locución generada con el modelo abierto [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)
+(licencia Apache 2.0), voz `em_alex`, mediante `kokoro-onnx`. No exige atribución.
 
 ## Música y efectos
 

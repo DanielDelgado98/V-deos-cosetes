@@ -1,4 +1,6 @@
-"""Genera la locución del quiz con Piper y calcula los tiempos del vídeo.
+"""Genera la locución del quiz y calcula los tiempos del vídeo.
+
+Motores (variable MOTOR_VOZ): kokoro (por defecto, voz em_alex), piper o elevenlabs.
 
 Uso: python3 scripts/generar_voz.py
 Lee src/quiz/contenido.json y escribe:
@@ -53,7 +55,7 @@ def modelo():
 # La clave va en ELEVENLABS_API_KEY; en Claude Code en la nube puede guardarse
 # como "network secret" del host api.elevenlabs.io (cabecera xi-api-key) y aquí
 # basta un valor cualquiera, porque el proxy pone la clave real.
-MOTOR = os.environ.get("MOTOR_VOZ", "elevenlabs")
+MOTOR = os.environ.get("MOTOR_VOZ", "kokoro")
 EL_VOZ = os.environ.get("ELEVENLABS_VOICE_ID", "")
 EL_MODELO = os.environ.get("ELEVENLABS_MODEL", "eleven_multilingual_v2")
 EL_SR = 24000
@@ -81,9 +83,43 @@ def elevenlabs(texto):
     return np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768, EL_SR
 
 
+# --- Kokoro (por defecto) ---
+# Modelo abierto Kokoro-82M (Apache 2.0) vía kokoro-onnx. Voz em_alex (masculina).
+# Requiere `pip install kokoro-onnx soundfile`; el modelo se descarga de Hugging Face.
+KOKORO_VOZ = os.environ.get("KOKORO_VOZ", "em_alex")
+KOKORO_VELOCIDAD = float(os.environ.get("KOKORO_VELOCIDAD", "1.12"))
+KOKORO_URL = "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/"
+KOKORO_CACHE = Path.home() / ".cache" / "kokoro"
+_kokoro = None
+
+
+def kokoro(texto):
+    global _kokoro
+    if _kokoro is None:
+        from kokoro_onnx import Kokoro
+
+        KOKORO_CACHE.mkdir(parents=True, exist_ok=True)
+        modelo_onnx = KOKORO_CACHE / "model.onnx"
+        if not modelo_onnx.exists():
+            print("Descargando modelo Kokoro")
+            urllib.request.urlretrieve(KOKORO_URL + "onnx/model.onnx", modelo_onnx)
+        voces = {}
+        for v in ("ef_dora", "em_alex", "em_santa"):
+            fichero = KOKORO_CACHE / f"{v}.bin"
+            if not fichero.exists():
+                urllib.request.urlretrieve(KOKORO_URL + f"voices/{v}.bin", fichero)
+            voces[v] = np.fromfile(fichero, dtype=np.float32).reshape(-1, 1, 256)
+        np.savez(KOKORO_CACHE / "voces-es.npz", **voces)
+        _kokoro = Kokoro(str(modelo_onnx), str(KOKORO_CACHE / "voces-es.npz"))
+    audio, sr = _kokoro.create(texto, voice=KOKORO_VOZ, speed=KOKORO_VELOCIDAD, lang="es")
+    return np.asarray(audio, dtype=np.float32), sr
+
+
 def sintetizar(onnx, texto, carpeta, nombre):
     if MOTOR == "elevenlabs":
         return elevenlabs(texto)
+    if MOTOR == "kokoro":
+        return kokoro(texto)
     return sintetizar_piper(onnx, texto, carpeta, nombre)
 
 
@@ -107,7 +143,7 @@ def fotogramas(segundos):
 
 def main():
     contenido = json.loads((RAIZ / "src/quiz/contenido.json").read_text())
-    onnx = modelo() if MOTOR != "elevenlabs" else None
+    onnx = modelo() if MOTOR == "piper" else None
     clips = []  # (segundo de inicio, audio)
     tiempos = {"fps": FPS, "preguntas": []}
     sr = 22050
