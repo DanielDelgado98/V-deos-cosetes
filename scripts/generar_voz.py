@@ -1,0 +1,117 @@
+"""Genera la locución del quiz con Piper y calcula los tiempos del vídeo.
+
+Uso: python3 scripts/generar_voz.py
+Lee src/quiz/contenido.json y escribe:
+  - public/quiz-voz.wav  (pista de voz completa)
+  - src/quiz/tiempos.json (duración de cada parte, en fotogramas)
+
+Requiere `pip install piper-tts`. La voz (es_ES davefx, licencia CC0) se descarga
+de Hugging Face la primera vez y se guarda en ~/.cache/piper-voces.
+"""
+import json
+import math
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import wave
+from pathlib import Path
+
+import numpy as np
+
+RAIZ = Path(__file__).resolve().parent.parent
+FPS = 30
+VOZ = "es_ES-davefx-medium"
+URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/"
+CACHE = Path.home() / ".cache" / "piper-voces"
+
+# Márgenes en segundos
+PAUSA_INICIO = 0.3  # antes de que empiece a hablar en cada parte
+CUENTA_MIN = 5  # segundos mínimos de cuenta atrás
+TRAS_PREGUNTA = 1.2  # segundos de cuenta atrás tras terminar de leer
+TRAS_RESPUESTA = 0.6
+REVELADO_MIN = 2.5
+
+
+def modelo():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    onnx = CACHE / f"{VOZ}.onnx"
+    for ext in (".onnx", ".onnx.json"):
+        destino = CACHE / f"{VOZ}{ext}"
+        if not destino.exists():
+            print("Descargando", destino.name)
+            urllib.request.urlretrieve(URL + f"{VOZ}{ext}", destino)
+    return onnx
+
+
+def sintetizar(onnx, texto, carpeta, nombre):
+    salida = Path(carpeta) / f"{nombre}.wav"
+    subprocess.run(
+        [sys.executable, "-m", "piper", "-m", str(onnx), "-f", str(salida), "--length-scale", "0.92"],
+        input=texto.encode(),
+        check=True,
+        capture_output=True,
+    )
+    with wave.open(str(salida)) as w:
+        sr = w.getframerate()
+        datos = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    return datos, sr
+
+
+def fotogramas(segundos):
+    return int(math.ceil(segundos * FPS))
+
+
+def main():
+    contenido = json.loads((RAIZ / "src/quiz/contenido.json").read_text())
+    onnx = modelo()
+    clips = []  # (segundo de inicio, audio)
+    tiempos = {"fps": FPS, "preguntas": []}
+    sr = 22050
+
+    with tempfile.TemporaryDirectory() as tmp:
+        t = 0.0
+        voz, sr = sintetizar(onnx, contenido["portada"]["voz"], tmp, "portada")
+        clips.append((t + PAUSA_INICIO, voz))
+        portada = max(3.0, PAUSA_INICIO + len(voz) / sr + 0.4)
+        tiempos["portada"] = fotogramas(portada)
+        t = tiempos["portada"] / FPS
+
+        for i, p in enumerate(contenido["preguntas"]):
+            vp, _ = sintetizar(onnx, p["vozPregunta"], tmp, f"p{i}")
+            vr, _ = sintetizar(onnx, p["vozRespuesta"], tmp, f"r{i}")
+            # Cuenta atrás en segundos enteros para que el número cuadre con el tic-tac
+            cuenta = max(CUENTA_MIN, math.ceil(PAUSA_INICIO + len(vp) / sr + TRAS_PREGUNTA))
+            revelado = max(REVELADO_MIN, len(vr) / sr + TRAS_RESPUESTA + 0.2)
+            clips.append((t + PAUSA_INICIO, vp))
+            clips.append((t + cuenta + 0.2, vr))
+            total = fotogramas(cuenta + revelado)
+            tiempos["preguntas"].append({"inicio": fotogramas(t), "cuenta": cuenta * FPS, "duracion": total})
+            t = (fotogramas(t) + total) / FPS
+
+        vc, _ = sintetizar(onnx, contenido["cierre"]["voz"], tmp, "cierre")
+        clips.append((t + PAUSA_INICIO, vc))
+        tiempos["cierre"] = {"inicio": fotogramas(t), "duracion": fotogramas(PAUSA_INICIO + len(vc) / sr + 1.2)}
+
+    total = tiempos["cierre"]["inicio"] + tiempos["cierre"]["duracion"]
+    tiempos["total"] = total
+    pista = np.zeros(int(total / FPS * sr) + sr)
+    tiempos["voz"] = []
+    for inicio, audio in clips:
+        a = int(inicio * sr)
+        pista[a : a + len(audio)] += audio
+        tiempos["voz"].append([round(inicio, 3), round(inicio + len(audio) / sr, 3)])
+    pista = pista[: int(total / FPS * sr)]
+    pista /= max(1e-6, np.max(np.abs(pista))) / 0.9
+
+    with wave.open(str(RAIZ / "public/quiz-voz.wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((pista * 32767).astype(np.int16).tobytes())
+    (RAIZ / "src/quiz/tiempos.json").write_text(json.dumps(tiempos, indent=2) + "\n")
+    print(f"ok: {total} fotogramas ({total / FPS:.1f} s)")
+
+
+if __name__ == "__main__":
+    main()

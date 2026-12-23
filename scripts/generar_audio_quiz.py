@@ -1,24 +1,23 @@
-"""Genera el audio original del quiz (41 s, 120 BPM).
+"""Genera la música y los efectos originales del quiz (120 BPM).
 
 Uso: python3 scripts/generar_audio_quiz.py public/quiz-audio.wav
-Debe coincidir con los tiempos de src/quiz/Quiz.tsx:
-  portada 0-3 s, pregunta i (0-4) empieza en 3 + 7*i s,
-  respuesta revelada 5 s después, cierre 38-41 s.
+Ejecutar después de scripts/generar_voz.py: lee src/quiz/tiempos.json para
+colocar el tic-tac, los sonidos de acierto y bajar la música bajo la voz.
 """
+import json
 import sys
 import wave
+from pathlib import Path
 
 import numpy as np
 
+TIEMPOS = json.loads((Path(__file__).resolve().parent.parent / "src/quiz/tiempos.json").read_text())
+FPS = TIEMPOS["fps"]
 SR = 44100
-DUR = 41.0
+DUR = TIEMPOS["total"] / FPS
 N = int(SR * DUR)
 BEAT = 0.5  # 120 BPM
-INTRO = 3.0
-PREGUNTA = 7.0
-CUENTA = 5.0
-NUM_PREGUNTAS = 5
-CIERRE = INTRO + PREGUNTA * NUM_PREGUNTAS
+CIERRE = TIEMPOS["cierre"]["inicio"] / FPS
 rng = np.random.default_rng(3)
 
 
@@ -101,25 +100,34 @@ add(musica, kick() * 0.8, s(CIERRE))
 efectos = np.zeros(N)
 # Golpe inicial
 add(efectos, ruido(1.2, 3, 2500) * 0.4, 0)
-for i in range(NUM_PREGUNTAS):
-    inicio = INTRO + i * PREGUNTA
+for p in TIEMPOS["preguntas"]:
+    inicio = p["inicio"] / FPS
+    cuenta = p["cuenta"] / FPS
     # Barrido al entrar cada pregunta
     n = s(0.4)
     tt = np.linspace(0, 1, n)
     barrido = lowpass(rng.uniform(-1, 1, n), 3000) * 3 * np.sin(np.pi * tt) ** 2
-    add(efectos, barrido * 0.35, s(inicio - 0.2))
+    add(efectos, barrido * 0.35, s(max(0, inicio - 0.2)))
     # Tic-tac de la cuenta atrás (más fuerte los últimos 3 segundos)
-    for k in range(int(CUENTA)):
-        fuerte = k >= 2
-        add(efectos, tono(1800 if fuerte else 1200, 0.06, 60) * (0.45 if fuerte else 0.25), s(inicio + k))
-        add(efectos, tono(900, 0.05, 70) * 0.15, s(inicio + k + 0.5))
+    for k in range(int(cuenta)):
+        fuerte = k >= int(cuenta) - 3
+        add(efectos, tono(1800 if fuerte else 1200, 0.06, 60) * (0.4 if fuerte else 0.15), s(inicio + k))
+        add(efectos, tono(900, 0.05, 70) * 0.1, s(inicio + k + 0.5))
     # Sonido de acierto: dos notas ascendentes
-    r = inicio + CUENTA
+    r = inicio + cuenta
     add(efectos, tono(midi(84), 0.5, 6) * 0.35, s(r))
     add(efectos, tono(midi(91), 0.8, 4) * 0.35, s(r + 0.12))
     add(efectos, ruido(0.6, 6, 6000) * 0.12, s(r))
 
-mezcla = musica * 0.55 + efectos
+# La música baja mientras habla la voz (con transiciones suaves)
+volumen = np.ones(N)
+for a, b in TIEMPOS["voz"]:
+    volumen[s(a - 0.1) : s(b + 0.15)] = 0.35
+suavizado = int(0.15 * SR)
+volumen = np.convolve(volumen, np.ones(suavizado) / suavizado, mode="same")
+musica *= volumen
+
+mezcla = musica * 0.5 + efectos
 fade = s(1.0)
 mezcla[-fade:] *= np.linspace(1, 0, fade)
 mezcla = np.tanh(mezcla * 1.3)

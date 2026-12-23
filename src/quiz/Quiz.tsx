@@ -11,8 +11,10 @@ import {
 } from "remotion";
 import { fontFamily, Pregunta } from "./Pregunta";
 
-// Tiempos (deben coincidir con scripts/generar_audio_quiz.py):
-// portada 0-3 s, 5 preguntas de 7 s, cierre 38-41 s.
+// Los textos están en contenido.json. Los tiempos (tiempos.json) los calcula
+// scripts/generar_voz.py a partir de lo que dura cada locución.
+import contenido from "./contenido.json";
+import tiempos from "./tiempos.json";
 
 // Círculos decorativos que flotan en el fondo
 const Burbujas: React.FC = () => {
@@ -160,95 +162,42 @@ const Cierre = Interactive.create({
 });
 
 export const Quiz: React.FC = () => {
-  const { fps } = useVideoConfig();
-
   return (
     <>
       <Track name="Escenas">
         <Portada
           name="Portada"
-          durationInFrames={3 * fps}
+          durationInFrames={tiempos.portada}
           style={{ backgroundColor: "#5b3cc4", flexDirection: "column", justifyContent: "center", alignItems: "center" }}
         />
-        <Pregunta
-          name="Pregunta 1"
-          from={3 * fps}
-          durationInFrames={7 * fps}
-          numero={1}
-          pregunta="¿Cuál es el planeta más grande del sistema solar?"
-          opcionA="Saturno"
-          opcionB="Júpiter"
-          opcionC="Neptuno"
-          opcionD="La Tierra"
-          correcta={1}
-          dato="Su diámetro es unas 11 veces el de la Tierra"
-          style={{ backgroundColor: "#2b6cb0", flexDirection: "column" }}
-        />
-        <Pregunta
-          name="Pregunta 2"
-          from={10 * fps}
-          durationInFrames={7 * fps}
-          numero={2}
-          pregunta="¿Quién pintó «La noche estrellada»?"
-          opcionA="Claude Monet"
-          opcionB="Pablo Picasso"
-          opcionC="Vincent van Gogh"
-          opcionD="Salvador Dalí"
-          correcta={2}
-          dato="La pintó en 1889, en Saint-Rémy-de-Provence"
-          style={{ backgroundColor: "#c2410c", flexDirection: "column" }}
-        />
-        <Pregunta
-          name="Pregunta 3"
-          from={17 * fps}
-          durationInFrames={7 * fps}
-          numero={3}
-          pregunta="¿Cuál es el río más largo de Europa?"
-          opcionA="Danubio"
-          opcionB="Rin"
-          opcionC="Volga"
-          opcionD="Sena"
-          correcta={2}
-          dato="Recorre unos 3.500 km por Rusia"
-          style={{ backgroundColor: "#0f766e", flexDirection: "column" }}
-        />
-        <Pregunta
-          name="Pregunta 4"
-          from={24 * fps}
-          durationInFrames={7 * fps}
-          numero={4}
-          pregunta="¿En qué año pisó el ser humano la Luna por primera vez?"
-          opcionA="1965"
-          opcionB="1969"
-          opcionC="1972"
-          opcionD="1975"
-          correcta={1}
-          dato="Fue con la misión Apolo 11, el 20 de julio"
-          style={{ backgroundColor: "#be185d", flexDirection: "column" }}
-        />
-        <Pregunta
-          name="Pregunta 5"
-          from={31 * fps}
-          durationInFrames={7 * fps}
-          numero={5}
-          pregunta="¿Cuál es el símbolo químico del oro?"
-          opcionA="Ag"
-          opcionB="Or"
-          opcionC="Au"
-          opcionD="Go"
-          correcta={2}
-          dato="Viene del latín «aurum»"
-          style={{ backgroundColor: "#a16207", flexDirection: "column" }}
-        />
+        {contenido.preguntas.map((p, i) => (
+          <Pregunta
+            key={p.pregunta}
+            name={`Pregunta ${i + 1}`}
+            from={tiempos.preguntas[i].inicio}
+            durationInFrames={tiempos.preguntas[i].duracion}
+            cuenta={tiempos.preguntas[i].cuenta}
+            numero={i + 1}
+            pregunta={p.pregunta}
+            opcionA={p.opciones[0]}
+            opcionB={p.opciones[1]}
+            opcionC={p.opciones[2]}
+            opcionD={p.opciones[3]}
+            correcta={p.correcta}
+            dato={p.dato}
+            style={{ backgroundColor: p.color, flexDirection: "column" }}
+          />
+        ))}
         <Cierre
           name="Cierre"
-          from={38 * fps}
-          durationInFrames={3 * fps}
+          from={tiempos.cierre.inicio}
+          durationInFrames={tiempos.cierre.duracion}
           style={{ backgroundColor: "#5b3cc4", flexDirection: "column", justifyContent: "center", alignItems: "center" }}
         />
       </Track>
       <Burbujas />
-      <Audio name="Música y efectos" src={staticFile("quiz-audio.wav")} />
+      <Audio name="Voz" src={staticFile("quiz-voz.wav")} />
+      <Audio name="Música y efectos" src={staticFile("quiz-audio.wav")} volume={0.8} />
     </>
   );
 };

@@ -1,0 +1,80 @@
+{
+  "portada": {
+    "voz": "¿Cuánto sabes de cultura general? Cinco preguntas. ¡Vamos!"
+  },
+  "preguntas": [
+    {
+      "pregunta": "¿Cuál es el planeta más grande del sistema solar?",
+      "opciones": [
+        "Saturno",
+        "Júpiter",
+        "Neptuno",
+        "La Tierra"
+      ],
+      "correcta": 1,
+      "dato": "Su diámetro es unas 11 veces el de la Tierra",
+      "color": "#2b6cb0",
+      "vozPregunta": "Pregunta uno. ¿Cuál es el planeta más grande del sistema solar?",
+      "vozRespuesta": "¡Júpiter! Su diámetro es unas once veces el de la Tierra."
+    },
+    {
+      "pregunta": "¿Quién pintó «La noche estrellada»?",
+      "opciones": [
+        "Claude Monet",
+        "Pablo Picasso",
+        "Vincent van Gogh",
+        "Salvador Dalí"
+      ],
+      "correcta": 2,
+      "dato": "La pintó en 1889, en Saint-Rémy-de-Provence",
+      "color": "#c2410c",
+      "vozPregunta": "Pregunta dos. ¿Quién pintó La noche estrellada?",
+      "vozRespuesta": "¡Van Gog! La pintó en mil ochocientos ochenta y nueve."
+    },
+    {
+      "pregunta": "¿Cuál es el río más largo de Europa?",
+      "opciones": [
+        "Danubio",
+        "Rin",
+        "Volga",
+        "Sena"
+      ],
+      "correcta": 2,
+      "dato": "Recorre unos 3.500 km por Rusia",
+      "color": "#0f766e",
+      "vozPregunta": "Pregunta tres. ¿Cuál es el río más largo de Europa?",
+      "vozRespuesta": "¡El Volga! Recorre unos tres mil quinientos kilómetros por Rusia."
+    },
+    {
+      "pregunta": "¿En qué año pisó el ser humano la Luna por primera vez?",
+      "opciones": [
+        "1965",
+        "1969",
+        "1972",
+        "1975"
+      ],
+      "correcta": 1,
+      "dato": "Fue con la misión Apolo 11, el 20 de julio",
+      "color": "#be185d",
+      "vozPregunta": "Pregunta cuatro. ¿En qué año pisó el ser humano la Luna por primera vez?",
+      "vozRespuesta": "¡En mil novecientos sesenta y nueve, con el Apolo once!"
+    },
+    {
+      "pregunta": "¿Cuál es el símbolo químico del oro?",
+      "opciones": [
+        "Ag",
+        "Or",
+        "Au",
+        "Go"
+      ],
+      "correcta": 2,
+      "dato": "Viene del latín «aurum»",
+      "color": "#a16207",
+      "vozPregunta": "Y la última. ¿Cuál es el símbolo químico del oro?",
+      "vozRespuesta": "¡A, U! Viene del latín áurum."
+    }
+  ],
+  "cierre": {
+    "voz": "¿Cuántas has acertado? ¡Cuéntamelo en los comentarios!"
+  }
+}

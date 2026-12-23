@@ -13,8 +13,7 @@ const { fontFamily } = loadFont("normal", {
   subsets: ["latin", "latin-ext"],
 });
 
-// Cada pregunta dura 7 s: 5 s de cuenta atrás y 2 s con la respuesta.
-const CUENTA_SEGUNDOS = 5;
+// Cada pregunta tiene una cuenta atrás (`cuenta`, en fotogramas) y después se revela la respuesta.
 const LETRAS = ["A", "B", "C", "D"];
 
 const Encabezado: React.FC<{ readonly numero: number }> = ({ numero }) => {
@@ -91,10 +90,10 @@ const TextoPregunta: React.FC<{ readonly children: React.ReactNode }> = ({ child
 };
 
 // Anillo de cuenta atrás; al terminar deja paso al dato curioso
-const Temporizador: React.FC = () => {
+const Temporizador: React.FC<{ readonly cuenta: number }> = ({ cuenta }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const total = CUENTA_SEGUNDOS * fps;
+  const total = cuenta;
   if (frame >= total) return null;
   const progreso = frame / total;
   const restante = Math.ceil((total - frame) / fps);
@@ -127,10 +126,10 @@ const Temporizador: React.FC = () => {
   );
 };
 
-const Dato: React.FC<{ readonly children: React.ReactNode }> = ({ children }) => {
+const Dato: React.FC<{ readonly children: React.ReactNode; readonly cuenta: number }> = ({ children, cuenta }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const inicio = CUENTA_SEGUNDOS * fps;
+  const inicio = cuenta;
   if (frame < inicio) return null;
   return (
     <Interactive.Div
@@ -173,11 +172,12 @@ const Opcion: React.FC<{
   readonly indice: number;
   readonly texto: string;
   readonly correcta: boolean;
-}> = ({ indice, texto, correcta }) => {
+  readonly cuenta: number;
+}> = ({ indice, texto, correcta, cuenta }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const entrada = 0.5 * fps + indice * 4;
-  const revelar = CUENTA_SEGUNDOS * fps;
+  const revelar = cuenta;
   const revelado = frame >= revelar;
   const x = interpolate(frame, [entrada, entrada + 0.5 * fps], [1100, 0], {
     easing: Easing.spring({ damping: 16 }),
@@ -254,19 +254,20 @@ type Props = {
   readonly opcionD: string;
   readonly correcta: number; // 0 = A, 1 = B, 2 = C, 3 = D
   readonly dato: string;
+  readonly cuenta: number; // fotogramas de cuenta atrás
 };
 
-const PreguntaInner: React.FC<Props> = ({ numero, pregunta, opcionA, opcionB, opcionC, opcionD, correcta, dato }) => {
+const PreguntaInner: React.FC<Props> = ({ numero, pregunta, opcionA, opcionB, opcionC, opcionD, correcta, dato, cuenta }) => {
   const opciones = [opcionA, opcionB, opcionC, opcionD];
   return (
     <>
       <Encabezado numero={numero} />
       <TextoPregunta>{pregunta}</TextoPregunta>
-      <Temporizador />
-      <Dato>{dato}</Dato>
+      <Temporizador cuenta={cuenta} />
+      <Dato cuenta={cuenta}>{dato}</Dato>
       <div style={{ position: "absolute", top: 950, left: 110, right: 110, display: "flex", flexDirection: "column", gap: 24 }}>
         {opciones.map((texto, i) => (
-          <Opcion key={LETRAS[i]} indice={i} texto={texto} correcta={i === correcta} />
+          <Opcion key={LETRAS[i]} indice={i} texto={texto} correcta={i === correcta} cuenta={cuenta} />
         ))}
       </div>
     </>
@@ -296,6 +297,16 @@ export const Pregunta = Interactive.create({
       description: "Respuesta correcta (0=A, 1=B, 2=C, 3=D)",
     },
     dato: { type: "string", default: "", description: "Dato curioso" },
+    cuenta: {
+      type: "number",
+      default: 150,
+      min: 30,
+      step: 1,
+      integer: true,
+      keyframable: false,
+      hiddenFromList: false,
+      description: "Cuenta atrás (fotogramas)",
+    },
   },
 });
 
