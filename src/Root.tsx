@@ -1,25 +1,16 @@
 import { Composition } from "remotion";
-import { Saludo } from "./saludo/Saludo";
-import { VideoPrueba } from "./VideoPrueba";
+import { Quiz } from "./quiz/Quiz";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id="VideoPrueba"
-        component={VideoPrueba}
-        durationInFrames={180}
+        id="QuizCultura"
+        component={Quiz}
+        durationInFrames={1230}
         fps={30}
-        width={1920}
-        height={1080}
-      />
-      <Composition
-        id="Saludo"
-        component={Saludo}
-        durationInFrames={450}
-        fps={30}
-        width={1920}
-        height={1080}
+        width={1080}
+        height={1920}
       />
     </>
   );
