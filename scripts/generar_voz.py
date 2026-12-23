@@ -5,8 +5,10 @@ Lee src/quiz/contenido.json y escribe:
   - public/quiz-voz.wav  (pista de voz completa)
   - src/quiz/tiempos.json (duración de cada parte, en fotogramas)
 
-Requiere `pip install piper-tts`. La voz (es_ES davefx, licencia CC0) se descarga
-de Hugging Face la primera vez y se guarda en ~/.cache/piper-voces.
+Requiere `pip install piper-tts`. La voz (es_ES sharvard, locutora femenina) se
+descarga de Hugging Face la primera vez y se guarda en ~/.cache/piper-voces.
+Licencia del conjunto de datos: CC BY 3.0 (SHARVARD, University of Edinburgh);
+hay que citarlo al publicar el vídeo.
 """
 import json
 import math
@@ -21,8 +23,9 @@ import numpy as np
 
 RAIZ = Path(__file__).resolve().parent.parent
 FPS = 30
-VOZ = "es_ES-davefx-medium"
-URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/"
+VOZ = "es_ES-sharvard-medium"
+LOCUTOR = "1"  # 0 = masculina, 1 = femenina
+URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/"
 CACHE = Path.home() / ".cache" / "piper-voces"
 
 # Márgenes en segundos
@@ -47,7 +50,7 @@ def modelo():
 def sintetizar(onnx, texto, carpeta, nombre):
     salida = Path(carpeta) / f"{nombre}.wav"
     subprocess.run(
-        [sys.executable, "-m", "piper", "-m", str(onnx), "-f", str(salida), "--length-scale", "0.92"],
+        [sys.executable, "-m", "piper", "-m", str(onnx), "-f", str(salida), "-s", LOCUTOR, "--length-scale", "0.92"],
         input=texto.encode(),
         check=True,
         capture_output=True,
