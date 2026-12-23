@@ -1,6 +1,7 @@
 """Genera la locución del quiz y calcula los tiempos del vídeo.
 
-Motores (variable MOTOR_VOZ): kokoro (por defecto, voz em_alex), piper o elevenlabs.
+Motores (variable MOTOR_VOZ): archivos (por defecto: public/voz-lineas, voz
+"Antonio" generada con vidIQ), kokoro (voz em_alex), piper o elevenlabs.
 
 Uso: python3 scripts/generar_voz.py
 Lee src/quiz/contenido.json y escribe:
@@ -55,7 +56,7 @@ def modelo():
 # La clave va en ELEVENLABS_API_KEY; en Claude Code en la nube puede guardarse
 # como "network secret" del host api.elevenlabs.io (cabecera xi-api-key) y aquí
 # basta un valor cualquiera, porque el proxy pone la clave real.
-MOTOR = os.environ.get("MOTOR_VOZ", "kokoro")
+MOTOR = os.environ.get("MOTOR_VOZ", "archivos")
 EL_VOZ = os.environ.get("ELEVENLABS_VOICE_ID", "")
 EL_MODELO = os.environ.get("ELEVENLABS_MODEL", "eleven_multilingual_v2")
 EL_SR = 24000
@@ -115,7 +116,29 @@ def kokoro(texto):
     return np.asarray(audio, dtype=np.float32), sr
 
 
+# --- Archivos ya grabados (por ejemplo, la locución de vidIQ) ---
+# MOTOR_VOZ=archivos lee public/voz-lineas/NN.wav en este orden:
+# 00 portada, 01/02 pregunta y respuesta 1, ..., 09/10 pregunta y respuesta 5, 11 cierre.
+LINEAS = RAIZ / "public" / "voz-lineas"
+
+
+def archivo(nombre):
+    if nombre == "portada":
+        n = 0
+    elif nombre == "cierre":
+        n = 11
+    else:
+        i = int(nombre[1:])
+        n = 1 + 2 * i + (1 if nombre[0] == "r" else 0)
+    with wave.open(str(LINEAS / f"{n:02d}.wav")) as w:
+        sr = w.getframerate()
+        datos = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    return datos, sr
+
+
 def sintetizar(onnx, texto, carpeta, nombre):
+    if MOTOR == "archivos":
+        return archivo(nombre)
     if MOTOR == "elevenlabs":
         return elevenlabs(texto)
     if MOTOR == "kokoro":

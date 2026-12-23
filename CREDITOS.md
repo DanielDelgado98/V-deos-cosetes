@@ -2,8 +2,15 @@
 
 ## Voz del quiz
 
-Locución generada con el modelo abierto [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)
-(licencia Apache 2.0), voz `em_alex`, mediante `kokoro-onnx`. No exige atribución.
+Locución generada con la herramienta de voz de vidIQ, voz "Antonio – Young and Expressive"
+(los enlaces de muestra apuntan a ElevenLabs). Archivos en `public/voz-lineas/`.
+
+- Condiciones de vidIQ (https://vidiq.com/terms/, sección 14): permiten el uso personal y
+  comercial, también en contenido monetizado, sin exigir atribución, pero "sujeto a las
+  condiciones de la plataforma y de los proveedores". La divulgación de contenido generado
+  con IA es responsabilidad del usuario.
+- ElevenLabs (https://elevenlabs.io/terms-of-use): su plan gratuito solo permite uso no
+  comercial. No está claro si esa condición se aplica a las voces generadas a través de vidIQ.
 
 ## Música y efectos
 

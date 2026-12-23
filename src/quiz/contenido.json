@@ -29,7 +29,7 @@
       "dato": "La pintó en 1889, en Saint-Rémy-de-Provence",
       "color": "#c2410c",
       "vozPregunta": "Pregunta dos. ¿Quién pintó La noche estrellada?",
-      "vozRespuesta": "¡Van Gog! La pintó en mil ochocientos ochenta y nueve."
+      "vozRespuesta": "¡Van Gogh! La pintó en mil ochocientos ochenta y nueve."
     },
     {
       "pregunta": "¿Cuál es el río más largo de Europa?",
@@ -71,7 +71,7 @@
       "dato": "Viene del latín «aurum»",
       "color": "#a16207",
       "vozPregunta": "Y la última. ¿Cuál es el símbolo químico del oro?",
-      "vozRespuesta": "¡Las letras A, y U! Vienen de la palabra latina para el oro."
+      "vozRespuesta": "¡Au! Viene de aurum, que significa oro en latín."
     }
   ],
   "cierre": {
