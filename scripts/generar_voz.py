@@ -12,6 +12,7 @@ hay que citarlo al publicar el vídeo.
 """
 import json
 import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -47,7 +48,46 @@ def modelo():
     return onnx
 
 
+# --- ElevenLabs ---
+# MOTOR_VOZ=elevenlabs usa la API de ElevenLabs con la voz ELEVENLABS_VOICE_ID.
+# La clave va en ELEVENLABS_API_KEY; en Claude Code en la nube puede guardarse
+# como "network secret" del host api.elevenlabs.io (cabecera xi-api-key) y aquí
+# basta un valor cualquiera, porque el proxy pone la clave real.
+MOTOR = os.environ.get("MOTOR_VOZ", "elevenlabs")
+EL_VOZ = os.environ.get("ELEVENLABS_VOICE_ID", "")
+EL_MODELO = os.environ.get("ELEVENLABS_MODEL", "eleven_multilingual_v2")
+EL_SR = 24000
+
+
+def elevenlabs(texto):
+    if not EL_VOZ:
+        sys.exit("Falta ELEVENLABS_VOICE_ID (usa scripts/buscar_voces_elevenlabs.py)")
+    cuerpo = json.dumps({
+        "text": texto,
+        "model_id": EL_MODELO,
+        "language_code": "es",
+        "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.45, "use_speaker_boost": True},
+    }).encode()
+    peticion = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{EL_VOZ}?output_format=pcm_{EL_SR}",
+        data=cuerpo,
+        headers={
+            "xi-api-key": os.environ.get("ELEVENLABS_API_KEY", "placeholder"),
+            "Content-Type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(peticion, timeout=120) as r:
+        pcm = r.read()
+    return np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768, EL_SR
+
+
 def sintetizar(onnx, texto, carpeta, nombre):
+    if MOTOR == "elevenlabs":
+        return elevenlabs(texto)
+    return sintetizar_piper(onnx, texto, carpeta, nombre)
+
+
+def sintetizar_piper(onnx, texto, carpeta, nombre):
     salida = Path(carpeta) / f"{nombre}.wav"
     subprocess.run(
         [sys.executable, "-m", "piper", "-m", str(onnx), "-f", str(salida), "-s", LOCUTOR, "--length-scale", "0.92"],
@@ -67,7 +107,7 @@ def fotogramas(segundos):
 
 def main():
     contenido = json.loads((RAIZ / "src/quiz/contenido.json").read_text())
-    onnx = modelo()
+    onnx = modelo() if MOTOR != "elevenlabs" else None
     clips = []  # (segundo de inicio, audio)
     tiempos = {"fps": FPS, "preguntas": []}
     sr = 22050
