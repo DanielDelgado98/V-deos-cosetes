@@ -1,0 +1,87 @@
+{
+  "titulo": "5 palabras que cambian según el país",
+  "portada": {
+    "voz": "¿Cuánto sabes del español de otros países? Cinco palabras. ¡Vamos!"
+  },
+  "preguntas": [
+    {
+      "pregunta": "En Chile, ¿qué es una «guagua»?",
+      "opciones": [
+        "Un autobús",
+        "Un bebé",
+        "Un perro",
+        "Un pan"
+      ],
+      "correcta": 1,
+      "dato": "En Cuba, Puerto Rico y R. Dominicana, la guagua es el autobús",
+      "color": "#2b6cb0",
+      "vozPregunta": "Pregunta uno. En Chile, ¿qué es una guagua?",
+      "vozRespuesta": "¡Un bebé! Pero en Cuba, Puerto Rico y República Dominicana, la guagua es el autobús.",
+      "fuente": "Diccionario de americanismos (ASALE), «guagua»: I.1 niño de pecho (Ch, Ec, Pe, Bo, Co:SO, Ar:NO,O); II.1 autobús (Cu, RD, PR, Mx:NO, Gu:O). https://www.asale.org/damer/guagua"
+    },
+    {
+      "pregunta": "¿Cómo se llama en México el tubito para beber?",
+      "opciones": [
+        "Pitillo",
+        "Popote",
+        "Sorbete",
+        "Bombilla"
+      ],
+      "correcta": 1,
+      "dato": "En Colombia es «pitillo» y en Argentina, «sorbete»",
+      "color": "#c2410c",
+      "vozPregunta": "Pregunta dos. ¿Cómo se llama en México el tubito para beber?",
+      "vozRespuesta": "¡Popote! En Colombia dicen pitillo, y en Argentina, sorbete.",
+      "fuente": "Diccionario de americanismos (ASALE): «popote» I.1 tubo para sorber líquidos (Mx, RD), del náhuatl popotl; «pitillo» I.1 (Cu, Co, Ve); «sorbete» I.1 (Ec, Pe, Ar, Ur); «bombilla» I.2 (Pe, Bo, Ch). https://www.asale.org/damer/popote"
+    },
+    {
+      "pregunta": "En Argentina te invitan a la «pileta». ¿Adónde vas?",
+      "opciones": [
+        "Al río",
+        "A la piscina",
+        "A la iglesia",
+        "Al estadio"
+      ],
+      "correcta": 1,
+      "dato": "También se dice en Uruguay, Paraguay, Bolivia y R. Dominicana",
+      "color": "#0f766e",
+      "vozPregunta": "Pregunta tres. En Argentina te invitan a la pileta. ¿Adónde vas?",
+      "vozRespuesta": "¡A la piscina! También se dice en Uruguay, Paraguay, Bolivia y República Dominicana.",
+      "fuente": "Diccionario de americanismos (ASALE), «pileta» II.1 piscina (RD, Bo, Py, Ar, Ur). https://www.asale.org/damer/pileta"
+    },
+    {
+      "pregunta": "Un mexicano te dice: «Tengo mucha chamba». ¿Qué tiene?",
+      "opciones": [
+        "Hambre",
+        "Trabajo",
+        "Sueño",
+        "Dinero"
+      ],
+      "correcta": 1,
+      "dato": "Ojo: en Nicaragua, «chamba» también es dinero en efectivo",
+      "color": "#be185d",
+      "vozPregunta": "Pregunta cuatro. Un mexicano te dice: tengo mucha chamba. ¿Qué tiene?",
+      "vozRespuesta": "¡Trabajo! Y ojo: en Nicaragua, chamba también es dinero en efectivo.",
+      "fuente": "Diccionario de americanismos (ASALE), «chamba» I.1 actividad para ganarse la vida (Mx, Gu, Ho, ES, Ni, Pa, Cu, PR, Co, Pe; CR, Ve, Ec, Bo esporádico); V.1 dinero en efectivo (Ni). https://www.asale.org/damer/chamba"
+    },
+    {
+      "pregunta": "En Perú pides un pan con «palta». ¿Qué lleva?",
+      "opciones": [
+        "Mantequilla",
+        "Aguacate",
+        "Queso",
+        "Jamón"
+      ],
+      "correcta": 1,
+      "dato": "Y en Perú, «palta» también significa vergüenza",
+      "color": "#a16207",
+      "vozPregunta": "Y la última. En Perú pides un pan con palta. ¿Qué lleva?",
+      "vozRespuesta": "¡Aguacate! Y en Perú, palta también significa vergüenza.",
+      "fuente": "Diccionario de americanismos (ASALE), «palta» I.1 fruto del aguacate (Gu, Ec, Pe, Bo, Ch, Ar, Ur); II.2 vergüenza, turbación (Pe, popular). https://www.asale.org/damer/palta"
+    }
+  ],
+  "cierre": {
+    "voz": "¿Cuántas has acertado? ¡Y cuéntame cómo se dice en tu país!"
+  },
+  "notas": "Fuente: Diccionario de americanismos, Asociación de Academias de la Lengua Española (2010), consultado el 29-12-2026. El diccionario es de 2010: los usos pueden haber cambiado o variar dentro de cada país. Hay un comentario fijado previsto para recoger correcciones."
+}
