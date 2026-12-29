@@ -196,8 +196,8 @@ export const Quiz: React.FC = () => {
         />
       </Track>
       <Burbujas />
-      <Audio name="Voz" src={staticFile("quiz-voz.wav")} />
-      <Audio name="Música y efectos" src={staticFile("quiz-audio.wav")} volume={0.8} />
+      <Audio name="Voz" src={staticFile("quiz-voz.wav")} volume={0.85} />
+      <Audio name="Música y efectos" src={staticFile("quiz-audio.wav")} volume={0.7} />
     </>
   );
 };

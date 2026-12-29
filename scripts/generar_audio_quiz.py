@@ -100,6 +100,11 @@ add(musica, kick() * 0.8, s(CIERRE))
 efectos = np.zeros(N)
 # Golpe inicial
 add(efectos, ruido(1.2, 3, 2500) * 0.4, 0)
+
+def en_voz(t):
+    return any(a - 0.05 <= t <= b + 0.05 for a, b in TIEMPOS["voz"])
+
+
 for p in TIEMPOS["preguntas"]:
     inicio = p["inicio"] / FPS
     cuenta = p["cuenta"] / FPS
@@ -108,21 +113,23 @@ for p in TIEMPOS["preguntas"]:
     tt = np.linspace(0, 1, n)
     barrido = lowpass(rng.uniform(-1, 1, n), 3000) * 3 * np.sin(np.pi * tt) ** 2
     add(efectos, barrido * 0.35, s(max(0, inicio - 0.2)))
-    # Tic-tac de la cuenta atrás (más fuerte los últimos 3 segundos)
+    # Tic-tac de la cuenta atrás (más fuerte los últimos 3 segundos;
+    # más suave si coincide con la voz, para no taparla)
     for k in range(int(cuenta)):
         fuerte = k >= int(cuenta) - 3
-        add(efectos, tono(1800 if fuerte else 1200, 0.06, 60) * (0.4 if fuerte else 0.15), s(inicio + k))
-        add(efectos, tono(900, 0.05, 70) * 0.1, s(inicio + k + 0.5))
-    # Sonido de acierto: dos notas ascendentes
+        suave = 0.4 if en_voz(inicio + k) else 1.0
+        add(efectos, tono(1800 if fuerte else 1200, 0.06, 60) * (0.4 if fuerte else 0.15) * suave, s(inicio + k))
+        add(efectos, tono(900, 0.05, 70) * 0.1 * (0.4 if en_voz(inicio + k + 0.5) else 1.0), s(inicio + k + 0.5))
+    # Sonido de acierto: dos notas ascendentes (suaves: la voz entra 0,2 s después)
     r = inicio + cuenta
-    add(efectos, tono(midi(84), 0.5, 6) * 0.35, s(r))
-    add(efectos, tono(midi(91), 0.8, 4) * 0.35, s(r + 0.12))
-    add(efectos, ruido(0.6, 6, 6000) * 0.12, s(r))
+    add(efectos, tono(midi(84), 0.5, 6) * 0.22, s(r))
+    add(efectos, tono(midi(91), 0.8, 4) * 0.22, s(r + 0.12))
+    add(efectos, ruido(0.6, 6, 6000) * 0.08, s(r))
 
 # La música baja mientras habla la voz (con transiciones suaves)
 volumen = np.ones(N)
 for a, b in TIEMPOS["voz"]:
-    volumen[s(a - 0.1) : s(b + 0.15)] = 0.35
+    volumen[s(a - 0.1) : s(b + 0.15)] = 0.28
 suavizado = int(0.15 * SR)
 volumen = np.convolve(volumen, np.ones(suavizado) / suavizado, mode="same")
 musica *= volumen
