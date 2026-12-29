@@ -23,11 +23,11 @@
       "pregunta": "¿Cómo se llama en México el tubito para beber?",
       "opciones": [
         "Pitillo",
-        "Popote",
         "Sorbete",
-        "Bombilla"
+        "Bombilla",
+        "Popote"
       ],
-      "correcta": 1,
+      "correcta": 3,
       "dato": "En Colombia es «pitillo» y en Argentina, «sorbete»",
       "color": "#c2410c",
       "vozPregunta": "Pregunta dos. ¿Cómo se llama en México el tubito para beber?",
@@ -37,12 +37,12 @@
     {
       "pregunta": "En Argentina te invitan a la «pileta». ¿Adónde vas?",
       "opciones": [
-        "Al río",
         "A la piscina",
+        "Al río",
         "A la iglesia",
         "Al estadio"
       ],
-      "correcta": 1,
+      "correcta": 0,
       "dato": "También se dice en Uruguay, Paraguay, Bolivia y R. Dominicana",
       "color": "#0f766e",
       "vozPregunta": "Pregunta tres. En Argentina te invitan a la pileta. ¿Adónde vas?",
@@ -53,11 +53,11 @@
       "pregunta": "Un mexicano te dice: «Tengo mucha chamba». ¿Qué tiene?",
       "opciones": [
         "Hambre",
-        "Trabajo",
         "Sueño",
+        "Trabajo",
         "Dinero"
       ],
-      "correcta": 1,
+      "correcta": 2,
       "dato": "Ojo: en Nicaragua, «chamba» también es dinero en efectivo",
       "color": "#be185d",
       "vozPregunta": "Pregunta cuatro. Un mexicano te dice: tengo mucha chamba. ¿Qué tiene?",
